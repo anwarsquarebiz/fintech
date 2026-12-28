@@ -62,7 +62,9 @@ export default function Wallet({ balance, canInvest, canDeposit, withdrawals, en
                 <div>
                     <Heading
                         title="Payouts"
-                        description={`${canInvest ? 'Returns and money you take out of investments arrive here.' : 'Your monthly commission arrives here.'} This is a demo, so no real money is moved.`}
+                        description={
+                            canInvest ? 'Returns and money you take out of investments arrive here.' : 'Your monthly commission arrives here.'
+                        }
                     />
 
                     <p className="text-muted-foreground text-sm">Available to withdraw</p>
@@ -78,16 +80,6 @@ export default function Wallet({ balance, canInvest, canDeposit, withdrawals, en
                         max={balance}
                         withAddress
                     />
-                    {canInvest && (
-                        <AmountForm
-                            id="reinvest-amount"
-                            label="Invest again ($)"
-                            button="Reinvest"
-                            action={route('investments.reinvest')}
-                            max={balance}
-                            variant="outline"
-                        />
-                    )}
                     {canDeposit && (
                         <AmountForm
                             id="deposit-amount"
