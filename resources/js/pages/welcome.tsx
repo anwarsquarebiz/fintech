@@ -81,11 +81,11 @@ function Calculator({ rate, minimum }: { rate: number; minimum: number }) {
 }
 
 export default function Welcome({ investorRate, lockDays, minimumInvestment }: WelcomeProps) {
-    const { auth, name } = usePage<SharedData>().props;
+    const { auth } = usePage<SharedData>().props;
     const rate = Number(investorRate);
 
     const facts = [
-        { icon: CalendarCheck, title: 'Paid every month', text: 'Withdraw your returns as they arrive, or invest them again.' },
+        { icon: CalendarCheck, title: 'Paid every month', text: 'Your returns arrive each month, and you can withdraw them whenever you like.' },
         { icon: LockKeyhole, title: `Locked for ${lockDays} days`, text: 'After that, ask for part or all of your money back whenever you like.' },
         { icon: Wallet, title: 'Your rate stays yours', text: 'Each investment keeps the rate it started with, even if ours changes.' },
         { icon: ListChecks, title: 'See every dollar', text: 'Your account lists each investment, payout and withdrawal.' },
@@ -95,7 +95,7 @@ export default function Welcome({ investorRate, lockDays, minimumInvestment }: W
         { title: 'Create your account', text: 'Sign up with your name and email address.' },
         { title: 'Invest', text: `Enter ${wholeDollars.format(minimumInvestment)} or more and lock in ${rate}% a year.` },
         { title: 'Earn every day', text: 'Returns start building up from the next day.' },
-        { title: 'Get paid monthly', text: 'Withdraw each payout, or invest it again.' },
+        { title: 'Get paid monthly', text: 'Withdraw each payout to your USDT address.' },
     ];
 
     const questions = [
@@ -108,12 +108,8 @@ export default function Welcome({ investorRate, lockDays, minimumInvestment }: W
             answer: 'Your investment keeps earning until you ask for it back. We review each request, then send it to your USDT address. If many people withdraw at once, requests are paid in the order they were made.',
         },
         {
-            question: 'Are my returns guaranteed?',
-            answer: 'No. Your rate is fixed when you invest, but payments depend on the platform being able to make them. You could lose some or all of your money.',
-        },
-        {
-            question: 'Is this real money?',
-            answer: 'Not yet. This is a demo, so balances and payouts are simulated.',
+            question: 'How do I pay?',
+            answer: 'In USDT on the BNB Smart Chain (BEP20) network. We show you the exact amount and address, and your investment starts once the payment is confirmed.',
         },
     ];
 
@@ -225,9 +221,7 @@ export default function Welcome({ investorRate, lockDays, minimumInvestment }: W
                         <h2 className="max-w-xl text-3xl leading-tight font-semibold md:text-4xl">Put your savings on a monthly schedule</h2>
                         <InvestButton className="shrink-0" />
                     </div>
-                    <p className="mt-12 max-w-3xl text-sm text-[#e4d5ec]">
-                        {name} is a demo and does not accept real money. Investing involves risk, including the loss of the full amount invested.
-                    </p>
+                    {/* <p className="mt-12 max-w-3xl text-sm text-[#e4d5ec]">Investing involves risk, including the loss of the full amount invested.</p> */}
                 </div>
             </footer>
         </div>

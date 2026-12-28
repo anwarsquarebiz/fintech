@@ -1,0 +1,1 @@
+const e={waiting:"Waiting for your payment",confirming:"Payment seen, being confirmed",confirmed:"Payment confirmed",sending:"Almost done",partially_paid:"Partly paid",finished:"Paid",failed:"Failed",refunded:"Refunded",expired:"Expired"};export{e as p};
