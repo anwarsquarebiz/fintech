@@ -104,16 +104,21 @@ export default function Register({ referralCode }: { referralCode: string }) {
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="referral_code">Referral code (optional)</Label>
+                        <Label htmlFor="referral_code">Referral code</Label>
                         <Input
                             id="referral_code"
                             type="text"
+                            required
+                            aria-describedby="referral-code-help"
                             tabIndex={5}
                             autoComplete="off"
                             value={data.referral_code}
                             onChange={(e) => setData('referral_code', e.target.value)}
                             disabled={processing}
                         />
+                        <p id="referral-code-help" className="text-muted-foreground text-sm">
+                            Ask the person who invited you for their code.
+                        </p>
                         <InputError message={errors.referral_code} />
                     </div>
 

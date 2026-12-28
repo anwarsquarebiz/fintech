@@ -92,7 +92,7 @@ export default function Welcome({ investorRate, lockDays, minimumInvestment }: W
     ];
 
     const steps = [
-        { title: 'Create your account', text: 'Sign up with your name and email address.' },
+        { title: 'Create your account', text: 'Sign up with your name, email address and referral code.' },
         { title: 'Invest', text: `Enter ${wholeDollars.format(minimumInvestment)} or more and lock in ${rate}% a year.` },
         { title: 'Earn every day', text: 'Returns start building up from the next day.' },
         { title: 'Get paid monthly', text: 'Withdraw each payout to your USDT address.' },

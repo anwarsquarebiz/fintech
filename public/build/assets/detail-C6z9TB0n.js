@@ -1,0 +1,1 @@
+import{j as t}from"./app-CDyeiXNh.js";function d({label:e,value:s}){return t.jsxs("div",{children:[t.jsx("dt",{className:"text-muted-foreground text-sm",children:e}),t.jsx("dd",{className:"mt-0.5 text-lg font-semibold tabular-nums",children:s})]})}export{d as D};

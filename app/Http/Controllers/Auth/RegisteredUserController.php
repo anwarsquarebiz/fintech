@@ -44,8 +44,9 @@ class RegisteredUserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'referral_code' => ['nullable', 'string', Rule::exists(User::class)->where('role', UserRole::Sponsor->value)],
+            'referral_code' => ['required', 'string', Rule::exists(User::class)->where('role', UserRole::Sponsor->value)],
         ], [
+            'referral_code.required' => 'Enter your referral code.',
             'referral_code.exists' => 'This referral code is not valid.',
         ]);
 
@@ -55,10 +56,7 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        if ($request->referral_code !== null) {
-            $user->sponsor()->associate(User::firstWhere('referral_code', $request->referral_code));
-        }
-
+        $user->sponsor()->associate(User::firstWhere('referral_code', $request->referral_code));
         $user->save();
 
         event(new Registered($user));

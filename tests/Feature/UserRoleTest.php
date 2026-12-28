@@ -10,10 +10,11 @@ test('registration always assigns the user role', function () {
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
+        'referral_code' => User::factory()->sponsor()->create()->referral_code,
         'role' => 'admin',
     ]);
 
-    expect(User::sole()->role)->toBe(UserRole::User);
+    expect(User::firstWhere('email', 'test@example.com')->role)->toBe(UserRole::User);
 });
 
 test('users cannot change their own role through the profile form', function () {

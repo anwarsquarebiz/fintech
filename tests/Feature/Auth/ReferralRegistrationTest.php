@@ -29,10 +29,12 @@ test('registering with a referral code links the user to the sponsor', function 
     expect(User::firstWhere('email', 'referred@example.com')->sponsor_id)->toBe($sponsor->id);
 });
 
-test('registering without a referral code leaves the user without a sponsor', function () {
-    $this->post('/register', registrationDetails(''))->assertSessionHasNoErrors();
+test('a referral code is required to register', function () {
+    $this->post('/register', registrationDetails(''))
+        ->assertSessionHasErrors(['referral_code' => 'Enter your referral code.']);
 
-    expect(User::sole()->sponsor_id)->toBeNull();
+    $this->assertGuest();
+    $this->assertDatabaseCount('users', 0);
 });
 
 test('an unknown referral code is rejected', function () {
