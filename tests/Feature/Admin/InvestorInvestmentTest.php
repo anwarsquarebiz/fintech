@@ -150,28 +150,44 @@ test('investing from the wallet cannot exceed its balance', function () {
     expect(Account::external()->balance)->toBe(-500_000);
 });
 
-test('admins cannot invest for sponsors', function () {
+test('admins can add a missed deposit for a sponsor', function () {
     $sponsor = User::factory()->sponsor()->create();
 
     $this->actingAs(User::factory()->admin()->create())
         ->post("/admin/investors/{$sponsor->id}/investments", missedDeposit())
+        ->assertSessionHasNoErrors()
+        ->assertRedirect("/admin/investors/{$sponsor->id}");
+
+    expect($sponsor->investments()->sole()->principal)->toBe(500_000);
+    $this->get("/admin/investors/{$sponsor->id}")->assertOk();
+});
+
+test('admins cannot invest for another admin', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post("/admin/investors/{$admin->id}/investments", missedDeposit())
         ->assertNotFound();
 
     $this->assertDatabaseCount('investments', 0);
 });
 
-test('admins can search customers by name or email', function () {
+test('admins can search customers and sponsors by name or email', function () {
     $match = User::factory()->create(['name' => 'Asha Pillai', 'email' => 'asha@example.com']);
     User::factory()->create(['name' => 'Someone Else', 'email' => 'other@example.com']);
-    User::factory()->sponsor()->create(['name' => 'Asha Sponsor']);
+    $sponsor = User::factory()->sponsor()->create(['name' => 'Asha Sponsor']);
+    User::factory()->admin()->create(['name' => 'Asha Admin']);
 
     $this->actingAs(User::factory()->admin()->create())
         ->get('/admin/investors?search=asha')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('admin/investors')
-            ->has('investors.data', 1)
-            ->where('investors.data.0.id', $match->id));
+            ->has('investors.data', 2)
+            ->where('investors.data.0.id', $match->id)
+            ->where('investors.data.0.is_sponsor', false)
+            ->where('investors.data.1.id', $sponsor->id)
+            ->where('investors.data.1.is_sponsor', true));
 });
 
 test('the customer sees that the team added the investment', function () {

@@ -13,6 +13,7 @@ function platformRates(array $overrides = []): array
         'borrower_rate_cap' => '22.00',
         'sponsor_share' => '30.00',
         'investment_lock_days' => 60,
+        'minimum_investment' => 500,
         'borrowing_limit' => 50_000,
         ...$overrides,
     ];
@@ -39,6 +40,7 @@ test('admins can view platform settings', function () {
             ->where('settings.investor_rate', '10.00')
             ->where('settings.sponsor_share', '25.00')
             ->where('settings.investment_lock_days', 90)
+            ->where('settings.minimum_investment', 250)
             ->where('settings.borrowing_limit', 100_000));
 });
 
@@ -49,7 +51,7 @@ test('admins can update platform settings', function () {
         ->assertRedirect('/admin/platform-settings');
 
     $this->assertDatabaseCount('platform_settings', 1);
-    expect(PlatformSetting::current()->only(array_keys(platformRates())))->toBe(platformRates(['borrowing_limit' => 5_000_000]));
+    expect(PlatformSetting::current()->only(array_keys(platformRates())))->toBe(platformRates(['minimum_investment' => 50_000, 'borrowing_limit' => 5_000_000]));
 });
 
 test('invalid platform settings are rejected', function (array $overrides, string $field, string $message) {
@@ -64,4 +66,5 @@ test('invalid platform settings are rejected', function (array $overrides, strin
     'borrower rate below investor rate' => [['borrower_rate' => '9.49'], 'borrower_rate', 'The borrower rate cannot be lower than the investor rate.'],
     'sponsor share above 100' => [['sponsor_share' => '100.01'], 'sponsor_share', 'The sponsor share field must not be greater than 100.'],
     'negative lock period' => [['investment_lock_days' => -1], 'investment_lock_days', 'The investment lock days field must be at least 0.'],
+    'no minimum investment' => [['minimum_investment' => 0], 'minimum_investment', 'The minimum investment field must be at least 1.'],
 ]);

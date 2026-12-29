@@ -70,7 +70,7 @@ export function InvestDialog({ rate, lockDays, minimum, payment, className }: In
                             value={data.amount}
                             onChange={(e) => setData('amount', e.target.value)}
                         />
-                        <p className="text-muted-foreground text-sm">Minimum ${minimum}</p>
+                        <p className="text-muted-foreground text-sm">Minimum ${minimum.toLocaleString('en-US')}</p>
                         <InputError message={errors.amount} />
                     </div>
 

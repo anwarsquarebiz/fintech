@@ -2,14 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Models\PlatformSetting;
 use App\Services\NowPayments;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
 class InvestmentRequest extends AmountRequest
 {
-    public const MINIMUM_DOLLARS = 1;
-
     /**
      * Get the validation rules that apply to the request. The amount is in dollars.
      *
@@ -18,7 +17,7 @@ class InvestmentRequest extends AmountRequest
     public function rules(): array
     {
         return [
-            'amount' => ['required', 'numeric', 'decimal:0,2', 'min:'.self::MINIMUM_DOLLARS, 'max:1000000'],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'min:'.PlatformSetting::current()->minimumInvestmentDollars(), 'max:1000000'],
             'currency' => ['required', 'string', Rule::in(array_keys(app(NowPayments::class)->currencies()))],
         ];
     }
@@ -31,7 +30,7 @@ class InvestmentRequest extends AmountRequest
     public function messages(): array
     {
         return [
-            'amount.min' => 'The minimum investment is $'.self::MINIMUM_DOLLARS.'.',
+            'amount.min' => 'The minimum investment is $'.number_format(PlatformSetting::current()->minimumInvestmentDollars()).'.',
         ];
     }
 }

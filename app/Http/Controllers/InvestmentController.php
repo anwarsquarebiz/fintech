@@ -30,7 +30,7 @@ class InvestmentController extends Controller
         $settings = PlatformSetting::current();
 
         return Inertia::render('investments', [
-            'minimumInvestment' => InvestmentRequest::MINIMUM_DOLLARS,
+            'minimumInvestment' => $settings->minimumInvestmentDollars(),
             'investorRate' => $settings->investor_rate,
             'lockDays' => $settings->investment_lock_days,
             'paymentOptions' => $payments->options(),

@@ -15,7 +15,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Investors', href: '/admin/inves
 type InvestorsProps = {
     search: string;
     investors: {
-        data: { id: number; name: string; email: string; invested: number }[];
+        data: { id: number; name: string; email: string; is_sponsor: boolean; invested: number }[];
         prev_page_url: string | null;
         next_page_url: string | null;
     };
@@ -35,7 +35,7 @@ export default function Investors({ search, investors }: InvestorsProps) {
             <Head title="Investors" />
 
             <div className="max-w-4xl space-y-6 px-4 py-6">
-                <Heading title="Investors" description="Find a customer to see their investments or add one for them" />
+                <Heading title="Investors" description="Find a customer or sponsor to see their investments or add one for them" />
 
                 <form onSubmit={submit} role="search" className="grid max-w-md gap-2">
                     <Label htmlFor="investor-search">Name or email</Label>
@@ -46,7 +46,7 @@ export default function Investors({ search, investors }: InvestorsProps) {
                 </form>
 
                 {investors.data.length === 0 ? (
-                    <p className="bg-card text-muted-foreground rounded-2xl border p-6">No customers found.</p>
+                    <p className="bg-card text-muted-foreground rounded-2xl border p-6">No one found.</p>
                 ) : (
                     <ul className="bg-card divide-y overflow-hidden rounded-2xl border">
                         {investors.data.map((investor) => (
@@ -58,6 +58,7 @@ export default function Investors({ search, investors }: InvestorsProps) {
                                     <span className="min-w-0 flex-1">
                                         <span className="block truncate font-medium">{investor.name}</span>
                                         <span className="text-muted-foreground block truncate text-sm">{investor.email}</span>
+                                        {investor.is_sponsor && <span className="text-muted-foreground block text-sm">Sponsor</span>}
                                     </span>
                                     <span className="text-right">
                                         <span className="block font-medium tabular-nums">{formatCents(investor.invested)}</span>

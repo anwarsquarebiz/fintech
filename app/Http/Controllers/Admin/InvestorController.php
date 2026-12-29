@@ -16,7 +16,7 @@ use Inertia\Response;
 class InvestorController extends Controller
 {
     /**
-     * Show the customers, filtered by name or email.
+     * Show the customers and sponsors, filtered by name or email.
      */
     public function index(Request $request): Response
     {
@@ -25,7 +25,7 @@ class InvestorController extends Controller
         return Inertia::render('admin/investors', [
             'search' => $search,
             'investors' => User::query()
-                ->where('role', UserRole::User)
+                ->whereIn('role', [UserRole::User, UserRole::Sponsor])
                 ->when($search !== '', fn ($query) => $query->whereAny(['name', 'email'], 'like', "%{$search}%"))
                 ->withSum('investments as invested', 'principal')
                 ->orderBy('name')
@@ -36,17 +36,18 @@ class InvestorController extends Controller
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
+                    'is_sponsor' => $user->hasRole(UserRole::Sponsor),
                     'invested' => (int) $user->invested,
                 ]),
         ]);
     }
 
     /**
-     * Show one customer with their investments and the form to add one.
+     * Show one customer or sponsor with their investments and the form to add one.
      */
     public function show(User $investor): Response
     {
-        abort_unless($investor->hasRole(UserRole::User), 404);
+        abort_unless($investor->canInvest(), 404);
 
         $settings = PlatformSetting::current();
 

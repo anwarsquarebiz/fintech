@@ -37,7 +37,7 @@ const withdrawalLabels: Record<Withdrawal['status'], string> = {
 type WalletProps = {
     balance: number;
     canDeposit: boolean;
-    canInvest: boolean;
+    isSponsor: boolean;
     withdrawals: Withdrawal[];
     entries: {
         data: WalletEntry[];
@@ -53,7 +53,7 @@ const entryColumns: DataColumn<WalletEntry>[] = [
     { header: 'Balance', cell: (entry) => formatCents(entry.balance_after), numeric: true },
 ];
 
-export default function Wallet({ balance, canInvest, canDeposit, withdrawals, entries }: WalletProps) {
+export default function Wallet({ balance, isSponsor, canDeposit, withdrawals, entries }: WalletProps) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Payouts" />
@@ -63,7 +63,9 @@ export default function Wallet({ balance, canInvest, canDeposit, withdrawals, en
                     <Heading
                         title="Payouts"
                         description={
-                            canInvest ? 'Returns and money you take out of investments arrive here.' : 'Your monthly commission arrives here.'
+                            isSponsor
+                                ? 'Your commission, returns and money you take out of investments arrive here.'
+                                : 'Returns and money you take out of investments arrive here.'
                         }
                     />
 

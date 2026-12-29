@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\UserRole;
 use App\Exceptions\InsufficientFundsException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\InvestorInvestmentRequest;
@@ -14,11 +13,11 @@ use Illuminate\Validation\ValidationException;
 class InvestorInvestmentController extends Controller
 {
     /**
-     * Invest on behalf of a customer.
+     * Invest on behalf of a customer or sponsor.
      */
     public function store(InvestorInvestmentRequest $request, User $investor, InvestmentService $investments): RedirectResponse
     {
-        abort_unless($investor->hasRole(UserRole::User), 404);
+        abort_unless($investor->canInvest(), 404);
 
         try {
             $investments->openByAdmin(

@@ -25,7 +25,8 @@ function InvestButton({ size = 'lg', className }: { size?: 'lg' | 'default'; cla
 }
 
 function Calculator({ rate, minimum }: { rate: number; minimum: number }) {
-    const [amount, setAmount] = useState(10000);
+    const [position, setPosition] = useState(10000);
+    const amount = Math.max(minimum, position);
     const yearly = (amount * rate) / 100;
 
     return (
@@ -44,11 +45,11 @@ function Calculator({ rate, minimum }: { rate: number; minimum: number }) {
                     <input
                         id="calculator-amount"
                         type="range"
-                        min={minimum}
+                        min="0"
                         max="100000"
-                        step={minimum}
-                        value={amount}
-                        onChange={(e) => setAmount(Number(e.target.value))}
+                        step="250"
+                        value={position}
+                        onChange={(e) => setPosition(Number(e.target.value))}
                         aria-valuetext={wholeDollars.format(amount)}
                         className="mt-4 h-11 w-full cursor-pointer accent-[#ff5f3a]"
                     />

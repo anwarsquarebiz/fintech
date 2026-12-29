@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The single row of admin-configurable settings. Rates and shares are
- * percentages. The borrowing limit is in cents.
+ * percentages. The minimum investment and borrowing limit are in cents.
  */
 class PlatformSetting extends Model
 {
@@ -22,6 +22,7 @@ class PlatformSetting extends Model
         'borrower_rate_cap',
         'sponsor_share',
         'investment_lock_days',
+        'minimum_investment',
         'borrowing_limit',
     ];
 
@@ -31,6 +32,14 @@ class PlatformSetting extends Model
     public static function current(): self
     {
         return self::query()->sole();
+    }
+
+    /**
+     * Get the least an investor can invest, in whole dollars.
+     */
+    public function minimumInvestmentDollars(): int
+    {
+        return intdiv($this->minimum_investment, 100);
     }
 
     /**
@@ -58,6 +67,7 @@ class PlatformSetting extends Model
             'borrower_rate_cap' => 'decimal:2',
             'sponsor_share' => 'decimal:2',
             'investment_lock_days' => 'integer',
+            'minimum_investment' => 'integer',
             'borrowing_limit' => 'integer',
         ];
     }

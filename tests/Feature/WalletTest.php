@@ -71,7 +71,7 @@ test('users without a loan cannot add money', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)->post('/wallet/deposit', ['amount' => '500'])->assertForbidden();
-    $this->get('/wallet')->assertInertia(fn (Assert $page) => $page->where('canDeposit', false)->where('canInvest', true));
+    $this->get('/wallet')->assertInertia(fn (Assert $page) => $page->where('canDeposit', false)->where('isSponsor', false));
 
     expect($user->wallet()->balance)->toBe(0);
 });

@@ -6,6 +6,7 @@ import { DataTable, type DataColumn } from '@/components/data-table';
 import Heading from '@/components/heading';
 import HeadingSmall from '@/components/heading-small';
 import InputError from '@/components/input-error';
+import { PasswordInput } from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -90,14 +91,24 @@ export default function Sponsors({ sponsors }: { sponsors: Sponsor[] }) {
                         {fields.map((field) => (
                             <div key={field.name} className="grid content-start gap-2">
                                 <Label htmlFor={field.name}>{field.label}</Label>
-                                <Input
-                                    id={field.name}
-                                    type={field.type}
-                                    autoComplete={field.autoComplete}
-                                    required
-                                    value={data[field.name]}
-                                    onChange={(e) => setData(field.name, e.target.value)}
-                                />
+                                {field.type === 'password' ? (
+                                    <PasswordInput
+                                        id={field.name}
+                                        autoComplete={field.autoComplete}
+                                        required
+                                        value={data[field.name]}
+                                        onChange={(e) => setData(field.name, e.target.value)}
+                                    />
+                                ) : (
+                                    <Input
+                                        id={field.name}
+                                        type={field.type}
+                                        autoComplete={field.autoComplete}
+                                        required
+                                        value={data[field.name]}
+                                        onChange={(e) => setData(field.name, e.target.value)}
+                                    />
+                                )}
                                 <InputError message={errors[field.name]} />
                             </div>
                         ))}

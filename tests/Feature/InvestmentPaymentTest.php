@@ -70,6 +70,17 @@ test('investing starts a sandbox payment and invests nothing yet', function () {
         && $request['case'] === 'success');
 });
 
+test('sponsors can start a payment and see it', function () {
+    Http::fake(['*' => Http::response(gatewayPayment(), 201)]);
+    $sponsor = User::factory()->sponsor()->create();
+
+    $this->actingAs($sponsor)
+        ->post('/investments', ['amount' => '1000', 'currency' => 'usdtbsc'])
+        ->assertSessionHasNoErrors();
+
+    $this->get("/payments/{$sponsor->investmentPayments()->sole()->id}")->assertOk();
+});
+
 test('the live service is used without a test outcome when the sandbox is off', function () {
     config(['services.nowpayments.sandbox' => false]);
     Http::fake(['api.nowpayments.io/v1/payment' => Http::response(gatewayPayment(), 201)]);

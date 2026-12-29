@@ -8,6 +8,7 @@ use App\Models\PlatformSetting;
 use App\Models\User;
 use App\Services\InvestmentService;
 use App\Services\Ledger;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(fn () => $this->travelTo('2027-01-01 10:00:00'));
 
@@ -19,8 +20,8 @@ function investor(int $cents): User
     return $user;
 }
 
-test('sponsors cannot invest', function () {
-    $this->actingAs(User::factory()->sponsor()->create())
+test('admins cannot invest', function () {
+    $this->actingAs(User::factory()->admin()->create())
         ->post('/investments', ['amount' => '100'])
         ->assertForbidden();
 
@@ -50,6 +51,18 @@ test('investments below the minimum are rejected', function () {
         ->assertSessionHasErrors(['amount' => 'The minimum investment is $250.']);
 
     $this->assertDatabaseCount('investment_payments', 0);
+});
+
+test('the minimum investment set by an admin applies everywhere', function () {
+    PlatformSetting::current()->update(['minimum_investment' => 100_000]);
+    $user = User::factory()->create();
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page->where('minimumInvestment', 1000));
+    $this->actingAs($user)->get('/dashboard')->assertInertia(fn (Assert $page) => $page->where('minimumInvestment', 1000));
+    $this->get('/investments')->assertInertia(fn (Assert $page) => $page->where('minimumInvestment', 1000));
+
+    $this->post('/investments', ['amount' => '999.99', 'currency' => 'usdtbsc'])
+        ->assertSessionHasErrors(['amount' => 'The minimum investment is $1,000.']);
 });
 
 test('payouts can be reinvested in any amount', function () {

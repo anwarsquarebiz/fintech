@@ -8,7 +8,8 @@ use Illuminate\Foundation\Http\FormRequest;
 class PlatformSettingUpdateRequest extends FormRequest
 {
     /**
-     * Get the validation rules that apply to the request. The borrowing limit is in dollars.
+     * Get the validation rules that apply to the request. The minimum
+     * investment and borrowing limit are in dollars.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -23,6 +24,7 @@ class PlatformSettingUpdateRequest extends FormRequest
             'borrower_rate_cap' => $percentage,
             'sponsor_share' => $percentage,
             'investment_lock_days' => ['required', 'integer', 'min:0', 'max:3650'],
+            'minimum_investment' => ['required', 'integer', 'min:1', 'max:100000'],
             'borrowing_limit' => ['required', 'integer', 'min:0', 'max:10000000'],
         ];
     }

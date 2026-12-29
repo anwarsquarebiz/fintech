@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Enums\LoanStatus;
 use App\Enums\UserRole;
-use App\Http\Requests\InvestmentRequest;
 use App\Models\Investment;
 use App\Models\LedgerEntry;
 use App\Models\Loan;
@@ -29,13 +28,15 @@ class DashboardController extends Controller
                 'months' => $report->monthly(),
                 'position' => $report->position(),
             ]),
-            UserRole::Sponsor => $this->sponsor($request->user()),
+            UserRole::Sponsor => $this->sponsor($request->user(), $payments),
             UserRole::User => $this->user($request->user(), $payments),
         };
     }
 
-    private function sponsor(User $sponsor): Response
+    private function sponsor(User $sponsor, InvestmentPaymentService $payments): Response
     {
+        $ownInvestments = $sponsor->investments()->get();
+        $settings = PlatformSetting::current();
         $investments = Investment::query()->with('user')->whereRelation('user', 'sponsor_id', $sponsor->id)->get();
 
         return Inertia::render('sponsor/dashboard', [
@@ -44,6 +45,13 @@ class DashboardController extends Controller
             'invested' => $investments->sum('principal'),
             'commissionPaid' => $investments->sum('commission_paid'),
             'commissionBuilding' => $investments->sum(fn (Investment $investment): int => $investment->accruedCommissionCents()),
+            'investorRate' => $settings->investor_rate,
+            'lockDays' => $settings->investment_lock_days,
+            'minimumInvestment' => $settings->minimumInvestmentDollars(),
+            'paymentOptions' => $payments->options(),
+            'ownInvested' => $ownInvestments->sum('principal'),
+            'ownReturnsPaid' => $ownInvestments->sum('returns_paid'),
+            'ownReturnsBuilding' => $ownInvestments->sum(fn (Investment $investment): int => $investment->accruedCents()),
         ]);
     }
 
@@ -57,7 +65,7 @@ class DashboardController extends Controller
         return Inertia::render('dashboard', [
             'investorRate' => $settings->investor_rate,
             'lockDays' => $settings->investment_lock_days,
-            'minimumInvestment' => InvestmentRequest::MINIMUM_DOLLARS,
+            'minimumInvestment' => $settings->minimumInvestmentDollars(),
             'paymentOptions' => $payments->options(),
             'walletBalance' => $wallet->balance,
             'invested' => $investments->sum('principal'),

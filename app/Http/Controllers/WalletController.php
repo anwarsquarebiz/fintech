@@ -29,7 +29,7 @@ class WalletController extends Controller
 
         return Inertia::render('wallet', [
             'balance' => $wallet->balance,
-            'canInvest' => $request->user()->hasRole(UserRole::User),
+            'isSponsor' => $request->user()->hasRole(UserRole::Sponsor),
             'canDeposit' => $request->user()->hasActiveLoan(),
             'withdrawals' => $request->user()->walletWithdrawals()
                 ->latest('id')

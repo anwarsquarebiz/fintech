@@ -8,7 +8,6 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\LoanRepaymentController;
 use App\Http\Controllers\NowPaymentsWebhookController;
 use App\Http\Controllers\WalletController;
-use App\Http\Requests\InvestmentRequest;
 use App\Models\PlatformSetting;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -19,7 +18,7 @@ Route::get('/', function () {
     return Inertia::render('welcome', [
         'investorRate' => $settings->investor_rate,
         'lockDays' => $settings->investment_lock_days,
-        'minimumInvestment' => InvestmentRequest::MINIMUM_DOLLARS,
+        'minimumInvestment' => $settings->minimumInvestmentDollars(),
     ]);
 })->name('home');
 
@@ -32,10 +31,6 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'role:user,sponsor'])->group(function () {
     Route::get('wallet', [WalletController::class, 'show'])->name('wallet.show');
     Route::post('wallet/withdraw', [WalletController::class, 'withdraw'])->name('wallet.withdraw');
-});
-
-Route::middleware(['auth', 'role:user'])->group(function () {
-    Route::post('wallet/deposit', [WalletController::class, 'deposit'])->name('wallet.deposit');
 
     Route::get('investments', [InvestmentController::class, 'index'])->name('investments.index');
     Route::post('investments', [InvestmentController::class, 'store'])->name('investments.store');
@@ -43,6 +38,10 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::post('investments/{investment}/withdrawals', [InvestmentWithdrawalController::class, 'store'])->name('investments.withdrawals.store');
 
     Route::get('payments/{payment}', [InvestmentPaymentController::class, 'show'])->name('payments.show');
+});
+
+Route::middleware(['auth', 'role:user'])->group(function () {
+    Route::post('wallet/deposit', [WalletController::class, 'deposit'])->name('wallet.deposit');
 
     Route::get('loans', [LoanController::class, 'index'])->name('loans.index');
     Route::post('loans', [LoanController::class, 'store'])->middleware('borrowing')->name('loans.store');

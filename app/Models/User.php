@@ -163,6 +163,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Determine if the user can have investments. Sponsors invest on the same terms as customers.
+     */
+    public function canInvest(): bool
+    {
+        return $this->hasRole(UserRole::User, UserRole::Sponsor);
+    }
+
+    /**
      * Get the users referred by this sponsor.
      *
      * @return HasMany<User, $this>

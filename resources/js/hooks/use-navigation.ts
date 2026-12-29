@@ -3,6 +3,7 @@ import { usePage } from '@inertiajs/react';
 import { ArrowDownToLine, HandCoins, LayoutGrid, Percent, Share2, TrendingUp, UserRound, Users, Wallet } from 'lucide-react';
 
 const dashboard: NavItem = { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid };
+const investments: NavItem = { title: 'Investments', url: '/investments', icon: TrendingUp };
 const payouts: NavItem = { title: 'Payouts', url: '/wallet', icon: Wallet };
 
 const navItems: Record<UserRole, NavItem[]> = {
@@ -14,8 +15,8 @@ const navItems: Record<UserRole, NavItem[]> = {
         { title: 'Sponsors', url: '/admin/sponsors', icon: Users },
         { title: 'Rates', url: '/admin/platform-settings', icon: Percent },
     ],
-    sponsor: [dashboard, { title: 'Referrals', url: '/sponsor/referrals', icon: Share2 }, payouts],
-    user: [dashboard, { title: 'Investments', url: '/investments', icon: TrendingUp }, payouts, { title: 'Loans', url: '/loans', icon: HandCoins }],
+    sponsor: [dashboard, { title: 'Referrals', url: '/sponsor/referrals', icon: Share2 }, investments, payouts],
+    user: [dashboard, investments, payouts, { title: 'Loans', url: '/loans', icon: HandCoins }],
 };
 
 /** Get the main pages for the user's role, with the current one marked active. */

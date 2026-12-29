@@ -24,10 +24,11 @@ type PlatformSettings = {
     borrower_rate_cap: string;
     sponsor_share: string;
     investment_lock_days: string | number;
+    minimum_investment: string | number;
     borrowing_limit: string | number;
 };
 
-const fields: { name: keyof PlatformSettings; label: string; help: string; max?: number; step?: string }[] = [
+const fields: { name: keyof PlatformSettings; label: string; help: string; min?: number; max?: number; step?: string }[] = [
     { name: 'investor_rate', label: 'Investor rate (% per year)', help: 'What investors earn on new investments.' },
     { name: 'investor_rate_cap', label: 'Investor rate limit (%)', help: 'The investor rate cannot be set above this.' },
     { name: 'borrower_rate', label: 'Borrower rate (% per year)', help: 'What borrowers pay on new loans.' },
@@ -42,6 +43,14 @@ const fields: { name: keyof PlatformSettings; label: string; help: string; max?:
         label: 'Investment lock period (days)',
         help: 'How long new investments stay locked before they can be withdrawn.',
         max: 3650,
+        step: '1',
+    },
+    {
+        name: 'minimum_investment',
+        label: 'Minimum investment ($)',
+        help: 'The least an investor can put in at a time. Shown on the landing page.',
+        min: 1,
+        max: 100000,
         step: '1',
     },
     {
@@ -72,7 +81,7 @@ export default function PlatformSettings({ settings }: { settings: PlatformSetti
             <div className="px-4 py-6">
                 <Heading
                     title="Rates"
-                    description="Set what investors earn, what borrowers pay, how the difference is shared and how long investments are locked"
+                    description="Set what investors earn, what borrowers pay, how the difference is shared, and the terms for new investments"
                 />
 
                 <form onSubmit={submit} className="max-w-3xl space-y-6">
@@ -83,7 +92,7 @@ export default function PlatformSettings({ settings }: { settings: PlatformSetti
                                 <Input
                                     id={field.name}
                                     type="number"
-                                    min="0"
+                                    min={field.min ?? 0}
                                     max={field.max ?? 100}
                                     step={field.step ?? '0.01'}
                                     required

@@ -28,6 +28,7 @@ class PlatformSettingController extends Controller
                     'sponsor_share',
                     'investment_lock_days',
                 ]),
+                'minimum_investment' => $settings->minimumInvestmentDollars(),
                 'borrowing_limit' => intdiv($settings->borrowing_limit, 100),
             ],
         ]);
@@ -40,6 +41,7 @@ class PlatformSettingController extends Controller
     {
         PlatformSetting::current()->update([
             ...$request->validated(),
+            'minimum_investment' => $request->integer('minimum_investment') * 100,
             'borrowing_limit' => $request->integer('borrowing_limit') * 100,
         ]);
 

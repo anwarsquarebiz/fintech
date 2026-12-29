@@ -112,3 +112,25 @@ test('the sponsor dashboard only counts their own users', function () {
             ->where('invested', 10_000_000)
             ->where('commissionBuilding', 5_479));
 });
+
+test('a sponsor earns returns but no commission on their own investment', function () {
+    $sponsor = User::factory()->sponsor()->create();
+    investedBy($sponsor, 10_000_000);
+
+    $this->travelTo('2027-01-11 10:00:00');
+    $this->actingAs($sponsor)
+        ->get('/dashboard')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('ownInvested', 10_000_000)
+            ->where('ownReturnsBuilding', 27_397)
+            ->where('invested', 0)
+            ->where('commissionBuilding', 0));
+    $this->get('/investments')->assertOk()->assertInertia(fn (Assert $page) => $page->has('investments', 1));
+
+    $this->travelTo('2027-02-01 00:10:00');
+    $this->artisan('investments:process-returns')->assertSuccessful();
+
+    expect($sponsor->wallet()->entries()->with('transaction')->get()->pluck('transaction.type')->all())
+        ->toContain(LedgerTransactionType::InvestmentReturn)
+        ->not->toContain(LedgerTransactionType::SponsorCommission);
+});

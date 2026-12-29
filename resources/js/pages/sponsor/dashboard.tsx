@@ -4,9 +4,11 @@ import { Head, Link } from '@inertiajs/react';
 import { BalanceCard } from '@/components/balance-card';
 import { Detail } from '@/components/detail';
 import Heading from '@/components/heading';
+import { InvestDialog } from '@/components/invest-dialog';
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatCents } from '@/lib/money';
+import { type PaymentOptions } from '@/lib/payment';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -21,9 +23,18 @@ type DashboardProps = {
     invested: number;
     commissionPaid: number;
     commissionBuilding: number;
+    investorRate: string;
+    lockDays: number;
+    minimumInvestment: number;
+    paymentOptions: PaymentOptions;
+    ownInvested: number;
+    ownReturnsPaid: number;
+    ownReturnsBuilding: number;
 };
 
-export default function Dashboard({ walletBalance, userCount, invested, commissionPaid, commissionBuilding }: DashboardProps) {
+export default function Dashboard(props: DashboardProps) {
+    const { walletBalance, userCount, invested, commissionPaid, commissionBuilding } = props;
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
@@ -51,6 +62,26 @@ export default function Dashboard({ walletBalance, userCount, invested, commissi
                     <Detail label="Your users" value={String(userCount)} />
                     <Detail label="Invested by your users" value={formatCents(invested)} />
                 </dl>
+
+                <section className="bg-card space-y-4 rounded-2xl border p-5">
+                    <h3 className="font-semibold">Your own investments</h3>
+                    <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                        <Detail label="Invested by you" value={formatCents(props.ownInvested)} />
+                        <Detail label="Returns paid to you" value={formatCents(props.ownReturnsPaid)} />
+                        <Detail label="Returns building up" value={formatCents(props.ownReturnsBuilding)} />
+                    </dl>
+                    <div className="flex gap-3">
+                        <InvestDialog
+                            rate={props.investorRate}
+                            lockDays={props.lockDays}
+                            minimum={props.minimumInvestment}
+                            payment={props.paymentOptions}
+                        />
+                        <Button variant="outline" asChild>
+                            <Link href={route('investments.index')}>See investments</Link>
+                        </Button>
+                    </div>
+                </section>
             </div>
         </AppLayout>
     );
