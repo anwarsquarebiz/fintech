@@ -50,7 +50,6 @@ class InvestorInvestmentRequest extends AmountRequest
             'source' => ['required', Rule::in([self::MISSED_DEPOSIT, self::WALLET])],
             'payment_reference' => [
                 'nullable',
-                'required_if:source,'.self::MISSED_DEPOSIT,
                 'string',
                 'max:64',
                 Rule::unique(Investment::class),
@@ -63,7 +62,7 @@ class InvestorInvestmentRequest extends AmountRequest
                 'before_or_equal:today',
                 'after_or_equal:'.self::earliestReceivedOn()->toDateString(),
             ],
-            'note' => ['required', 'string', 'max:255'],
+            'note' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -75,12 +74,10 @@ class InvestorInvestmentRequest extends AmountRequest
     public function messages(): array
     {
         return [
-            'payment_reference.required_if' => 'Enter the bank or UPI reference of the payment.',
             'payment_reference.unique' => 'This payment has already been added.',
             'received_on.required_if' => 'Enter the date the payment was received.',
             'received_on.before_or_equal' => 'The payment date cannot be in the future.',
             'received_on.after_or_equal' => 'The payment date cannot be more than '.self::MAX_DAYS_BACK.' days ago.',
-            'note.required' => 'Enter the reason for adding this investment.',
         ];
     }
 

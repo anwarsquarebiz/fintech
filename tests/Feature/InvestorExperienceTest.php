@@ -66,3 +66,11 @@ test('the investor dashboard shows the next payout', function () {
             ->has('recentEntries', 2)
             ->where('recentEntries.0.type', 'investment'));
 });
+
+test('admins only see loans while borrowing is on', function (bool $isEnabled) {
+    config(['platform.borrowing_enabled' => $isEnabled]);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get('/dashboard')
+        ->assertInertia(fn (Assert $page) => $page->where('showLoans', $isEnabled));
+})->with([true, false]);

@@ -205,7 +205,7 @@ test('a payment an admin already added by hand is not invested again', function 
     Http::fake(['*/payment/5745459419' => Http::response(gatewayPayment(['payment_status' => 'finished']))]);
     $user = User::factory()->create();
     $payment = startedPayment($user);
-    $investment = app(InvestmentService::class)->openByAdmin($user, 100_000, User::factory()->admin()->create(), 'Paid late', '5745459419');
+    $investment = app(InvestmentService::class)->openByAdmin($user, 100_000, User::factory()->admin()->create(), 'Paid late', '5745459419', today());
 
     $this->artisan('investments:check-payments')->assertSuccessful();
 

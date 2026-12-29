@@ -26,6 +26,6 @@ export function useNavigation(): NavItem[] {
     const currentPath = page.url.split('?')[0];
 
     return navItems[auth.user.role]
-        .filter((item) => item.url !== '/loans' || showLoans)
+        .filter((item) => showLoans || !['/loans', '/admin/loans'].includes(item.url))
         .map((item) => ({ ...item, isActive: item.url === currentPath || currentPath.startsWith(`${item.url}/`) }));
 }

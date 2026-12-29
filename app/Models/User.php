@@ -154,12 +154,16 @@ class User extends Authenticatable
     }
 
     /**
-     * Determine if the customer sees loans: when borrowing is on, or while they still owe money.
+     * Determine if the user sees loans: when borrowing is on, or while a customer still owes money.
+     * Sponsors never do.
      */
     public function seesLoans(): bool
     {
-        return $this->hasRole(UserRole::User)
-            && (config('platform.borrowing_enabled') || $this->loans()->whereIn('status', LoanStatus::open())->exists());
+        if (config('platform.borrowing_enabled')) {
+            return $this->hasRole(UserRole::Admin, UserRole::User);
+        }
+
+        return $this->hasRole(UserRole::User) && $this->loans()->whereIn('status', LoanStatus::open())->exists();
     }
 
     /**

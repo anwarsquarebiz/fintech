@@ -56,7 +56,7 @@ class InvestmentController extends Controller
                     'is_closed' => $investment->closed_at !== null,
                     'accrued_returns' => $investment->accruedCents(),
                     'returns_paid' => $investment->returns_paid,
-                    'added_by_team' => $investment->admin_note !== null,
+                    'added_by_team' => $investment->recorded_by !== null || $investment->admin_note !== null,
                     'payment_reference' => $investment->payment_reference,
                     'withdrawable' => $investment->withdrawablePrincipal(),
                     'withdrawals' => $investment->withdrawals->map(fn (InvestmentWithdrawal $withdrawal): array => $withdrawal->only([

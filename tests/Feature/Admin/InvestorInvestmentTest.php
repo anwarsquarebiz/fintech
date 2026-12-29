@@ -60,16 +60,31 @@ test('the same payment cannot be added twice', function () {
     expect(Account::external()->balance)->toBe(-500_000);
 });
 
-test('a missed deposit needs a reference and a reason', function () {
+test('a missed deposit can be added without a reference or reason', function () {
+    $admin = User::factory()->admin()->create();
+    $investor = User::factory()->create();
+    app(Ledger::class)->transfer(Account::external(), $investor->wallet(), 900_000, LedgerTransactionType::Deposit);
+    $details = missedDeposit(['payment_reference' => ' ', 'note' => '']);
+
+    $this->actingAs($admin)->post("/admin/investors/{$investor->id}/investments", $details)->assertSessionHasNoErrors();
+    $this->post("/admin/investors/{$investor->id}/investments", $details)->assertSessionHasNoErrors();
+
+    expect($investor->investments()->first())
+        ->principal->toBe(500_000)
+        ->recorded_by->toBe($admin->id)
+        ->payment_reference->toBeNull()
+        ->admin_note->toBeNull();
+    expect($investor->wallet()->balance)->toBe(900_000);
+    expect(Account::external()->balance)->toBe(-1_900_000);
+    $this->actingAs($investor)->get('/investments')->assertInertia(fn (Assert $page) => $page->where('investments.0.added_by_team', true));
+});
+
+test('a missed deposit needs the date it was received', function () {
     $investor = User::factory()->create();
 
     $this->actingAs(User::factory()->admin()->create())
-        ->post("/admin/investors/{$investor->id}/investments", missedDeposit(['payment_reference' => ' ', 'received_on' => '', 'note' => '']))
-        ->assertSessionHasErrors([
-            'payment_reference' => 'Enter the bank or UPI reference of the payment.',
-            'received_on' => 'Enter the date the payment was received.',
-            'note' => 'Enter the reason for adding this investment.',
-        ]);
+        ->post("/admin/investors/{$investor->id}/investments", missedDeposit(['received_on' => '']))
+        ->assertSessionHasErrors(['received_on' => 'Enter the date the payment was received.']);
 
     $this->assertDatabaseCount('ledger_entries', 0);
 });

@@ -151,11 +151,10 @@ export default function Investor({
 
                         {isMissedDeposit && (
                             <div className="grid content-start gap-2">
-                                <Label htmlFor="payment_reference">Bank or UPI reference</Label>
+                                <Label htmlFor="payment_reference">Bank or UPI reference (optional)</Label>
                                 <Input
                                     id="payment_reference"
                                     maxLength={64}
-                                    required
                                     autoComplete="off"
                                     value={data.payment_reference}
                                     onChange={(e) => setData('payment_reference', e.target.value)}
@@ -183,8 +182,8 @@ export default function Investor({
                     </div>
 
                     <div className="grid gap-2">
-                        <Label htmlFor="note">Reason (only admins see this)</Label>
-                        <Input id="note" maxLength={255} required value={data.note} onChange={(e) => setData('note', e.target.value)} />
+                        <Label htmlFor="note">Reason (optional, only admins see this)</Label>
+                        <Input id="note" maxLength={255} value={data.note} onChange={(e) => setData('note', e.target.value)} />
                         <InputError message={errors.note} />
                     </div>
 
@@ -205,7 +204,7 @@ export default function Investor({
                                         </p>
                                         <p className="text-muted-foreground text-sm">{formatDate(investment.started_on)}</p>
                                     </div>
-                                    {investment.admin_note && (
+                                    {(investment.recorded_by || investment.admin_note) && (
                                         <p className="text-muted-foreground text-sm break-words">
                                             Added by {investment.recorded_by ?? 'a former admin'} on {formatDate(investment.recorded_on)}
                                             {investment.payment_reference && `, reference ${investment.payment_reference}`}. {investment.admin_note}
@@ -244,9 +243,12 @@ export default function Investor({
                     </DialogTitle>
                     <DialogDescription>
                         {isMissedDeposit
-                            ? `Check that payment ${data.payment_reference} reached our account on ${data.received_on && formatDate(data.received_on)}. The amount is invested, earning from that date.`
+                            ? `Check that ${data.payment_reference ? `payment ${data.payment_reference}` : 'the payment'} reached our account on ${data.received_on && formatDate(data.received_on)}. The amount is invested, earning from that date.`
                             : 'The amount is taken from their available balance and invested straight away.'}{' '}
                         It is locked for {lockDays} days{isMissedDeposit && ' from that date'} and cannot be undone here.
+                        {isMissedDeposit &&
+                            !data.payment_reference.trim() &&
+                            ' There is no reference, so check the list below first: we cannot tell if this payment was already added.'}
                     </DialogDescription>
                     <DialogFooter className="gap-2">
                         <Button type="button" variant="outline" onClick={() => setIsConfirming(false)}>

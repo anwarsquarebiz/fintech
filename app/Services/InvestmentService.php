@@ -54,16 +54,16 @@ class InvestmentService
     }
 
     /**
-     * Invest on behalf of a user. With a payment reference, the money arrived
+     * Invest on behalf of a user. With a received date, the money arrived
      * outside the app. Otherwise the wallet pays.
      * The investment earns from the day the money was received, or from today.
      *
      * @throws InsufficientFundsException
      */
-    public function openByAdmin(User $user, int $amount, User $admin, string $note, ?string $paymentReference = null, ?Carbon $receivedOn = null): Investment
+    public function openByAdmin(User $user, int $amount, User $admin, ?string $note = null, ?string $paymentReference = null, ?Carbon $receivedOn = null): Investment
     {
         $investment = DB::transaction(function () use ($user, $amount, $admin, $note, $paymentReference, $receivedOn): Investment {
-            $source = $paymentReference === null ? $user->wallet() : Account::external();
+            $source = $receivedOn === null ? $user->wallet() : Account::external();
 
             $investment = $this->create($user, $amount, $source, $receivedOn);
             $investment->recorded_by = $admin->id;
