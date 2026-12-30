@@ -3,10 +3,12 @@ import { Head, Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 
 import { AmountForm } from '@/components/amount-form';
+import { BalanceCard } from '@/components/balance-card';
 import { Detail } from '@/components/detail';
 import Heading from '@/components/heading';
 import { InvestDialog } from '@/components/invest-dialog';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatDate } from '@/lib/date';
 import { formatCents } from '@/lib/money';
@@ -123,6 +125,9 @@ function InvestmentCard({ investment }: { investment: Investment }) {
 }
 
 export default function Investments({ minimumInvestment, investorRate, lockDays, paymentOptions, payments, investments }: InvestmentsProps) {
+    const total = (field: 'principal' | 'returns_paid' | 'accrued_returns') =>
+        formatCents(investments.reduce((sum, investment) => sum + investment[field], 0));
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Investments" />
@@ -133,7 +138,25 @@ export default function Investments({ minimumInvestment, investorRate, lockDays,
                         title="Investments"
                         description={`New investments earn ${investorRate}% a year, paid every month, and are locked for ${lockDays} days.`}
                     />
-                    <InvestDialog rate={investorRate} lockDays={lockDays} minimum={minimumInvestment} payment={paymentOptions} />
+                    <BalanceCard
+                        label="Total invested"
+                        value={total('principal')}
+                        details={[
+                            { label: 'Returns paid to you', value: total('returns_paid') },
+                            { label: 'Building up', value: total('accrued_returns') },
+                        ]}
+                    >
+                        <InvestDialog
+                            rate={investorRate}
+                            lockDays={lockDays}
+                            minimum={minimumInvestment}
+                            payment={paymentOptions}
+                            className="max-sm:flex-1"
+                        />
+                        <Button className="bg-white text-[#3b0a50] hover:bg-[#f3edf6] max-sm:flex-1" asChild>
+                            <Link href={route('wallet.show')}>See payouts</Link>
+                        </Button>
+                    </BalanceCard>
                 </div>
 
                 {payments.length > 0 && (
